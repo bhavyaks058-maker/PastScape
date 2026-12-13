@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}{{ t('404.title1') }} — PastScape{% endblock %}
+{% block content %}
+<section class="not-found-section">
+  <div class="container">
+    <span class="not-found-number">404</span>
+    <span class="eyebrow"><span class="eyebrow-line"></span> {{ t('404.eyebrow') }}</span>
+    <h1>{{ t('404.title1') }}<br><em>{{ t('404.title2') }}</em></h1>
+    <p>{{ t('404.copy') }}</p>
+    <a class="btn btn-forest" href="{{ url_for('home') }}">{{ t('404.home') }} <span aria-hidden="true">→</span></a>
+  </div>
+</section>
+{% endblock %}

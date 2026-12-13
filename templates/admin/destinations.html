@@ -1,0 +1,9 @@
+{% extends "admin/layout.html" %}
+{% block title %}Destinations — PastScape Admin{% endblock %}
+{% block admin_title %}Destinations{% endblock %}
+{% block admin_content %}
+<div class="admin-page-heading"><div><span class="admin-kicker">PLACE MANAGEMENT</span><h1>Destinations</h1><p>Edit the visitor information, sources, coordinates and translations shown across the site.</p></div><a class="admin-primary-link" href="{{ url_for('admin_destination_edit') }}">+ Add destination</a></div>
+<div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Destination</th><th>Category</th><th>Location</th><th>Map point</th><th>Actions</th></tr></thead><tbody>
+{% for place in places %}<tr><td><strong>{{ place.name }}</strong><small>{{ place.slug }}</small></td><td>{{ place.category }}</td><td>{{ place.location }}</td><td>{% if place.latitude is not none %}{{ place.latitude }}, {{ place.longitude }}{% else %}Not verified{% endif %}</td><td class="admin-actions"><a href="{{ url_for('place_detail', slug=place.slug) }}" target="_blank" rel="noopener noreferrer">View ↗</a><a href="{{ url_for('admin_destination_edit', slug=place.slug) }}">Edit</a><form action="{{ url_for('admin_destination_delete', slug=place.slug) }}" method="post" onsubmit="return confirm('Delete this destination and its related gallery records?');"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button type="submit">Delete</button></form></td></tr>{% else %}<tr><td colspan="5" class="admin-empty">No destinations found.</td></tr>{% endfor %}
+</tbody></table></div>
+{% endblock %}

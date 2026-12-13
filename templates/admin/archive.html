@@ -1,0 +1,12 @@
+{% extends "admin/layout.html" %}
+{% block title %}Heritage submissions — PastScape Admin{% endblock %}
+{% block admin_title %}Heritage submissions{% endblock %}
+{% block admin_content %}
+<div class="admin-page-heading"><div><span class="admin-kicker">DIGITAL HERITAGE ARCHIVE</span><h1>Community submissions</h1><p>Review provenance, consent and accuracy before approving a contribution for public display.</p></div></div>
+<div class="admin-stack">{% for entry in entries %}<article class="admin-review-card"><div class="admin-review-heading"><div><strong>{{ entry.title }}</strong><span>{{ entry.created_at }} · {{ entry.contribution_type|replace('_', ' ')|title }}{% if entry.destination_slug %} · {{ place_names.get(entry.destination_slug, 'Destination removed') }}{% endif %}</span></div><span class="admin-badge status-{{ entry.status }}">{{ entry.status }}</span></div>
+  <p>{{ entry.content }}</p>{% if entry.contributor_name %}<small>Contributor: {{ entry.contributor_name }}</small>{% endif %}
+  {% if entry.image_url %}<p><a href="{{ entry.image_url }}" target="_blank" rel="noopener noreferrer">Review submitted photograph ↗</a></p>{% endif %}
+  {% if entry.source_url %}<p><a href="{{ entry.source_url }}" target="_blank" rel="noopener noreferrer">Review source ↗</a></p>{% endif %}
+  <div class="admin-review-actions"><form method="post" action="{{ url_for('admin_archive_action', contribution_id=entry.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button name="action" value="approved">Approve & publish</button><button name="action" value="pending">Keep pending</button><button name="action" value="rejected">Reject</button><button name="action" value="delete" class="danger">Delete</button></form></div>
+</article>{% else %}<p class="admin-empty">No archive submissions have been received.</p>{% endfor %}</div>
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}{{ t('nav.gallery') }} — PastScape{% endblock %}
+{% block content %}
+<section class="page-hero page-hero-compact gallery-hero">
+  {% if hero_photo %}<div class="page-hero-visual"><img src="{{ hero_photo.url }}" alt="" fetchpriority="high"></div>{% endif %}
+  <div class="page-hero-shade"></div>
+  <div class="container">
+    <span class="eyebrow eyebrow-light"><span class="eyebrow-line"></span> {{ t('gallery.eyebrow') }}</span>
+    <h1>{{ t('gallery.title') }}</h1>
+    <p>{{ t('gallery.intro') }}</p>
+  </div>
+  {% if hero_photo and hero_photo.source %}<a class="page-hero-credit" href="{{ hero_photo.source }}" target="_blank" rel="noopener noreferrer">{{ hero_photo.credit }} · {{ hero_photo.license }} ↗</a>{% endif %}
+</section>
+<section class="gallery-section section-pad">
+  <div class="container">
+    <div class="gallery-intro"><p>{{ t('gallery.note') }}</p><span>{{ entries|length }} {{ t('gallery.images') }}</span></div>
+    <div class="gallery-filter-bar" role="group" aria-label="{{ t('gallery.filterLabel') }}">
+      <button type="button" class="gallery-filter is-active" data-gallery-filter="all">{{ t('gallery.all') }}</button>
+      <button type="button" class="gallery-filter" data-gallery-filter="temple">{{ t('map.temples') }}</button>
+      <button type="button" class="gallery-filter" data-gallery-filter="history">{{ t('map.historyFilter') }}</button>
+      <button type="button" class="gallery-filter" data-gallery-filter="nature">{{ t('map.nature') }}</button>
+    </div>
+    <div class="gallery-grid gallery-grid-categorized">
+      {% for entry in entries %}
+      <article class="gallery-item gallery-item-categorized {% if loop.index % 5 == 1 %}gallery-tall{% elif loop.index % 5 == 3 %}gallery-wide{% endif %}" data-gallery-category="{{ entry.category_key }}">
+        <button type="button" class="gallery-image-button" data-lightbox-src="{{ entry.url }}" data-lightbox-alt="{{ entry.alt }}" aria-label="{{ t('gallery.openImage') }}: {{ entry.alt }}">
+          <img src="{{ entry.url }}" alt="{{ entry.alt }}" loading="lazy">
+        </button>
+        <div class="gallery-overlay"><small>{{ entry.category }}{% if entry.illustrative %} · {{ t('detail.illustrative') }}{% endif %}</small><strong>{{ entry.place_name }}</strong>
+          {% if entry.source %}<a class="gallery-photo-credit" href="{{ entry.source }}" target="_blank" rel="noopener noreferrer">{{ entry.credit }} · {{ entry.license }} ↗</a>{% endif %}
+          <div class="gallery-card-actions">
+            <a href="{{ url_for('place_detail', slug=entry.place_slug) }}">{{ t('archive.visitPlace') }} ↗</a>
+            <button type="button" class="favorite-toggle" data-favorite-slug="{{ entry.place_slug }}" data-favorite-add="{{ t('favorites.add') }}" data-favorite-remove="{{ t('favorites.remove') }}" aria-pressed="false">{{ t('favorites.add') }}</button>
+          </div>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+<dialog class="gallery-lightbox" id="gallery-lightbox" aria-label="{{ t('gallery.lightbox') }}">
+  <button type="button" class="lightbox-close" data-lightbox-close aria-label="{{ t('gallery.closeImage') }}">×</button>
+  <img src="" alt="" data-lightbox-image>
+  <p data-lightbox-caption></p>
+</dialog>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/gallery.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">{% endblock %}
+{% block content %}
+<div class="admin-shell">
+  <aside class="admin-sidebar">
+    <a class="admin-sidebar-brand" href="{{ url_for('admin_dashboard') }}"><span>PASTSCAPE</span><small>ADMIN CONSOLE</small></a>
+    <nav aria-label="Administration">
+      <a href="{{ url_for('admin_dashboard') }}" class="{% if request.endpoint == 'admin_dashboard' %}active{% endif %}">Overview</a>
+      <a href="{{ url_for('admin_destinations') }}" class="{% if request.endpoint in ['admin_destinations', 'admin_destination_edit'] %}active{% endif %}">Destinations</a>
+      <a href="{{ url_for('admin_events') }}" class="{% if request.endpoint in ['admin_events', 'admin_event_add', 'admin_event_update'] %}active{% endif %}">Festivals & events</a>
+      <a href="{{ url_for('admin_gallery') }}" class="{% if request.endpoint in ['admin_gallery', 'admin_gallery_add', 'admin_gallery_delete'] %}active{% endif %}">Gallery images</a>
+      <a href="{{ url_for('admin_feedback') }}" class="{% if request.endpoint in ['admin_feedback', 'admin_feedback_action'] %}active{% endif %}">Visitor feedback</a>
+      <a href="{{ url_for('admin_archive') }}" class="{% if request.endpoint in ['admin_archive', 'admin_archive_action'] %}active{% endif %}">Heritage submissions</a>
+      <a href="{{ url_for('home') }}">View public site ↗</a>
+    </nav>
+    <form action="{{ url_for('admin_logout') }}" method="post" class="admin-logout">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <button type="submit">Sign out</button>
+    </form>
+  </aside>
+  <section class="admin-main">
+    <header class="admin-topbar"><span>Administration / {{ self.admin_title() }}</span><span class="admin-status"><i></i> Secure session</span></header>
+    <div class="admin-content">{% block admin_content %}{% endblock %}</div>
+  </section>
+</div>
+{% endblock %}

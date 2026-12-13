@@ -1,0 +1,14 @@
+{% extends "admin/layout.html" %}
+{% block title %}Festivals & events — PastScape Admin{% endblock %}
+{% block admin_title %}Festivals & events{% endblock %}
+{% block admin_content %}
+<div class="admin-page-heading"><div><span class="admin-kicker">WHAT'S ON</span><h1>Festivals & events</h1><p>Publish verified event information. Use dates and sources supplied by reliable organizers or official sources.</p></div></div>
+<form class="admin-form admin-panel admin-add-form" method="post" action="{{ url_for('admin_event_add') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><h2>Add an event</h2>
+  <div class="admin-form-grid"><label>Event title<input name="title" maxlength="150" required></label><label>Date or season<input name="date_text" maxlength="150" placeholder="Use a verified date or seasonal wording"></label><label>Location<input name="location" maxlength="150"></label><label>Source URL<input type="url" name="source_url" placeholder="https://…"></label></div>
+  <label>Description<textarea name="description" rows="3" maxlength="3000" required></textarea></label><label class="admin-check"><input type="checkbox" name="published" value="1" checked> Publish on Festivals & Events</label><button class="btn btn-forest" type="submit">Save event</button>
+</form>
+<div class="admin-stack">{% for event in events %}<form class="admin-form admin-panel admin-event-form" method="post" action="{{ url_for('admin_event_update', event_id=event.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="update"><div class="admin-review-heading"><strong>Event #{{ event.id }}</strong><span class="admin-badge {{ 'status-approved' if event.published else 'status-pending' }}">{{ 'Published' if event.published else 'Draft' }}</span></div>
+  <div class="admin-form-grid"><label>Title<input name="title" value="{{ event.title }}" maxlength="150" required></label><label>Date / season<input name="date_text" value="{{ event.date_text }}" maxlength="150"></label><label>Location<input name="location" value="{{ event.location }}" maxlength="150"></label><label>Source URL<input type="url" name="source_url" value="{{ event.source_url }}"></label></div><label>Description<textarea name="description" rows="3" maxlength="3000" required>{{ event.description }}</textarea></label><label class="admin-check"><input type="checkbox" name="published" value="1" {% if event.published %}checked{% endif %}> Published</label>
+  <div class="admin-review-actions"><button type="submit">Save changes</button><button type="submit" name="action" value="delete" class="danger" formnovalidate onclick="return confirm('Delete this event?');">Delete event</button></div>
+</form>{% else %}<p class="admin-empty">No events have been added.</p>{% endfor %}</div>
+{% endblock %}

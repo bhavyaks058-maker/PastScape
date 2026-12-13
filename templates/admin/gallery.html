@@ -1,0 +1,16 @@
+{% extends "admin/layout.html" %}
+{% block title %}Gallery — PastScape Admin{% endblock %}
+{% block admin_title %}Gallery images{% endblock %}
+{% block admin_content %}
+<div class="admin-page-heading"><div><span class="admin-kicker">VISUAL ARCHIVE</span><h1>Gallery images</h1><p>Add credited imagery to a destination. Uploaded images are stored locally; external links must use HTTPS.</p></div></div>
+<form class="admin-form admin-panel admin-add-form" method="post" enctype="multipart/form-data" action="{{ url_for('admin_gallery_add') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}"><h2>Add an image</h2>
+  <div class="admin-form-grid"><label>Destination<select name="destination_slug" required><option value="">Choose a destination</option>{% for place in places %}<option value="{{ place.slug }}">{{ place.name }}</option>{% endfor %}</select></label><label>Category<select name="category_key" required><option value="temple">Temple</option><option value="history">History</option><option value="nature">Nature</option></select></label></div>
+  <div class="admin-form-grid"><label>Image URL<input type="url" name="image_url" placeholder="https://…"></label><label>Or upload file<input type="file" name="image_upload" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"></label></div>
+  <label>Alternative text<input name="alt" maxlength="300" required></label>
+  <div class="admin-form-grid"><label>Photographer / credit<input name="credit" maxlength="200"></label><label>License / reuse terms<input name="license" maxlength="200"></label></div>
+  <label>Source URL<input type="url" name="source_url" placeholder="https://…"></label>
+  <button class="btn btn-forest" type="submit">Add to gallery</button>
+</form>
+<div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Image</th><th>Destination</th><th>Credit / license</th><th>Actions</th></tr></thead><tbody>{% for image in images %}<tr><td><a href="{{ image.image_url }}" target="_blank" rel="noopener noreferrer">{{ image.alt }}</a></td><td>{{ image.destination_slug }}</td><td>{{ image.credit }}<small>{{ image.license }}</small></td><td><form method="post" action="{{ url_for('admin_gallery_delete', image_id=image.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="admin-delete-button" type="submit">Remove</button></form></td></tr>{% else %}<tr><td colspan="4" class="admin-empty">No additional gallery images yet.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

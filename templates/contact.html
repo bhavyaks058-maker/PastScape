@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}{{ t('nav.contact') }} — PastScape{% endblock %}
+{% block content %}
+<section class="contact-section">
+  <div class="container">
+    <div class="contact-layout">
+      <div class="contact-intro">
+        <span class="eyebrow"><span class="eyebrow-line"></span> {{ t('contact.eyebrow') }}</span>
+        <h1>{{ t('contact.title1') }}<br><em>{{ t('contact.title2') }}</em></h1>
+        <p>{{ t('contact.intro') }}</p>
+        <div class="contact-aside-note"><span class="contact-note-icon">✳</span><span>{{ t('contact.aside') }}</span></div>
+      </div>
+      <div class="contact-form-wrap">
+        <h2>{{ t('contact.formTitle') }}</h2>
+        <p>{{ t('contact.formIntro') }}</p>
+        <form action="{{ url_for('contact') }}" method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <div class="honeypot" aria-hidden="true"><label for="website">{{ t('contact.honeypot') }}</label><input id="website" type="text" name="website" tabindex="-1" autocomplete="off"></div>
+          <div class="row g-3">
+            <div class="col-md-6"><label class="form-label" for="name">{{ t('contact.name') }}</label><input class="form-control" id="name" name="name" type="text" maxlength="100" value="{{ request.form.get('name', '') }}" required autocomplete="name"></div>
+            <div class="col-md-6"><label class="form-label" for="email">{{ t('contact.email') }}</label><input class="form-control" id="email" name="email" type="email" maxlength="254" value="{{ request.form.get('email', '') }}" required autocomplete="email"></div>
+            <div class="col-12"><label class="form-label" for="subject">{{ t('contact.subject') }}</label><input class="form-control" id="subject" name="subject" type="text" maxlength="150" value="{{ request.form.get('subject', '') }}" required></div>
+            <div class="col-12"><label class="form-label" for="message">{{ t('contact.message') }}</label><textarea class="form-control" id="message" name="message" rows="5" maxlength="5000" required>{{ request.form.get('message', '') }}</textarea></div>
+            <div class="col-12"><button class="btn btn-forest" type="submit">{{ t('contact.submit') }} <span aria-hidden="true">↗</span></button></div>
+          </div>
+        </form>
+        <p class="form-privacy">{{ t('contact.privacy') }}</p>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

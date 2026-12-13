@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}{{ t('feedback.title') }} — PastScape{% endblock %}
+{% block content %}
+<section class="page-hero page-hero-compact">
+  <div class="container">
+    <span class="eyebrow eyebrow-light"><span class="eyebrow-line"></span> {{ t('feedback.eyebrow') }}</span>
+    <h1>{{ t('feedback.title') }}</h1>
+    <p>{{ t('feedback.intro') }}</p>
+  </div>
+</section>
+<section class="section-pad feedback-section">
+  <div class="container">
+    <div class="feedback-card">
+      <h2>{{ t('feedback.formTitle') }}</h2>
+      <p>{{ t('feedback.reviewNote') }}</p>
+      <form action="{{ url_for('visitor_feedback') }}" method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <label>{{ t('feedback.destination') }}
+          <select name="destination_slug">
+            <option value="">{{ t('feedback.general') }}</option>
+            {% for place in places %}<option value="{{ place.slug }}" {% if request.args.get('destination') == place.slug %}selected{% endif %}>{{ place.name }}</option>{% endfor %}
+          </select>
+        </label>
+        <fieldset class="rating-fieldset">
+          <legend>{{ t('feedback.rating') }}</legend>
+          {% for rating in range(5, 0, -1) %}
+          <label><input type="radio" name="rating" value="{{ rating }}" required><span aria-hidden="true">{{ "★" * rating }}</span><span class="visually-hidden">{{ t('feedback.stars').replace('{count}', rating|string) }}</span></label>
+          {% endfor %}
+        </fieldset>
+        <label>{{ t('feedback.review') }}<textarea name="review" rows="4" maxlength="3000"></textarea></label>
+        <label>{{ t('feedback.suggestion') }}<textarea name="suggestion" rows="4" maxlength="3000"></textarea></label>
+        <button class="btn btn-forest" type="submit">{{ t('feedback.submit') }} <span aria-hidden="true">→</span></button>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

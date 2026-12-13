@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+{% block title %}{{ place.name }} — PastScape{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+{% endblock %}
+{% block content %}
+<section class="detail-hero" style="--detail-image: url('{{ place.image }}')">
+  <div class="container detail-hero-content">
+    <a class="back-link" href="{{ url_for('places') }}">← {{ t('detail.back') }}</a>
+    <span class="eyebrow eyebrow-light"><span class="eyebrow-line"></span> {{ place.category }} · {{ place.location }}</span>
+    <h1>{{ place.name }}</h1>
+    <button class="favorite-toggle favorite-toggle-hero" type="button" data-favorite-slug="{{ place.slug }}" data-favorite-add="{{ t('favorites.add') }}" data-favorite-remove="{{ t('favorites.remove') }}" aria-pressed="false">{{ t('favorites.add') }}</button>
+  </div>
+</section>
+<section class="detail-section section-pad">
+  <div class="container">
+    <div class="row g-5">
+      <div class="col-lg-7">
+        <p class="detail-lead">{{ place.description }}</p>
+        <h2 class="detail-heading">{{ t('detail.history') }}</h2>
+        <p class="detail-body">{{ place.history }}</p>
+        <div class="detail-editorial-grid">
+          <section>
+            <h2 class="detail-heading">{{ t('detail.culture') }}</h2>
+            <p class="detail-body">{{ place.cultural_significance }}</p>
+          </section>
+          <section>
+            <h2 class="detail-heading">{{ t('detail.architecture') }}</h2>
+            <p class="detail-body">{{ place.architecture }}</p>
+          </section>
+        </div>
+        {% if place.interesting_facts %}
+        <section class="detail-facts">
+          <h2 class="detail-heading">{{ t('detail.facts') }}</h2>
+          <ul>{% for fact in place.interesting_facts %}<li>{{ fact }}</li>{% endfor %}</ul>
+        </section>
+        {% endif %}
+        <div class="detail-highlights"><h3>{{ t('detail.highlights') }}</h3><p>{{ place.highlights }}</p></div>
+        <div class="audio-guide" data-audio-slug="{{ place.slug }}">
+          <div><span class="eyebrow"><span class="eyebrow-line"></span> {{ t('audio.eyebrow') }}</span><h2>{{ t('audio.title') }}</h2><p>{{ t('audio.description') }}</p></div>
+          <label for="audio-language">{{ t('audio.language') }}</label>
+          <select id="audio-language" data-audio-language>
+            {% for option in language_options %}
+            <option value="{{ option.code }}" {% if selected_language == option.code %}selected{% endif %}>{{ option.name }}</option>
+            {% endfor %}
+          </select>
+          <div class="audio-guide-actions">
+            <button type="button" class="btn btn-forest" data-audio-play>{{ t('audio.play') }}</button>
+            <button type="button" class="btn btn-outline-forest" data-audio-stop disabled>{{ t('audio.stop') }}</button>
+          </div>
+          <p class="audio-guide-status" data-audio-status
+            data-unavailable="{{ t('audio.unavailable') }}"
+            data-loading="{{ t('audio.loading') }}"
+            data-playing="{{ t('audio.playing') }}"
+            data-failed="{{ t('audio.failed') }}"
+            role="status" aria-live="polite">{{ t('audio.browserNote') }}</p>
+        </div>
+      </div>
+      <aside class="col-lg-4 offset-lg-1">
+        <div class="visit-card">
+          <span class="eyebrow"><span class="eyebrow-line"></span> {{ t('detail.plan') }}</span>
+          <h2>{{ t('detail.littleDetails') }}</h2>
+          <dl>
+            <div><dt>{{ t('detail.findIt') }}</dt><dd>{{ place.address }}</dd></div>
+            <div><dt>{{ t('detail.bestTime') }}</dt><dd>{{ place.best_time }}</dd></div>
+            <div><dt>{{ t('detail.hours') }}</dt><dd>{{ place.hours }}</dd></div>
+            <div><dt>{{ t('detail.entry') }}</dt><dd>{{ place.entry_fee }}</dd></div>
+          </dl>
+          <a class="btn btn-forest w-100" href="https://www.google.com/maps/dir/?api=1&amp;destination={{ (place.name ~ ', ' ~ place.address)|urlencode }}&amp;travelmode=driving">{{ t('detail.directions') }} <span aria-hidden="true">↗</span></a>
+          <a class="btn btn-outline-forest w-100 mt-2" href="{{ url_for('visitor_feedback', destination=place.slug) }}">{{ t('feedback.leave') }}</a>
+          {% if feedback.rating_count %}
+          <p class="feedback-summary">{{ t('feedback.ratingSummary').replace('{count}', feedback.rating_count|string).replace('{rating}', "%.1f"|format(feedback.average_rating)) }}</p>
+          {% endif %}
+          {% if place.coordinate_precision == "locality" %}
+          <p class="coordinate-note">{{ t('detail.localityNote') }}</p>
+          {% elif place.latitude is none or place.longitude is none %}
+          <p class="coordinate-note">{{ t('detail.noPointNote') }}</p>
+          {% endif %}
+        </div>
+      </aside>
+    </div>
+
+    {% if place.photos %}
+    <section class="destination-gallery">
+      <div class="gallery-section-heading">
+        <div><span class="eyebrow"><span class="eyebrow-line"></span> {{ t('detail.galleryEyebrow') }}</span><h2 class="section-title">{{ t('detail.galleryTitle') }}</h2></div>
+        <p>{{ t('detail.photoNotice') }}</p>
+      </div>
+      <div class="row g-3">
+        {% for photo in place.photos %}
+        <figure class="col-md-6 destination-photo">
+          <img src="{{ photo.url }}" alt="{{ photo.alt }}" loading="lazy">
+          <figcaption>
+            {% if photo.illustrative %}<strong>{{ t('detail.illustrative') }}</strong>{% endif %}
+            <span>{{ photo.credit }} · {{ photo.license }}</span>
+            <a href="{{ photo.source }}" target="_blank" rel="noopener noreferrer">{{ t('detail.imageSource') }} ↗</a>
+          </figcaption>
+        </figure>
+        {% endfor %}
+      </div>
+    </section>
+    {% endif %}
+
+    <section class="detail-map-wrap">
+      <div>
+        <span class="eyebrow"><span class="eyebrow-line"></span> {{ t('detail.findWay') }}</span>
+        <h2>{{ t('detail.mapTitle') }}</h2>
+        {% if place.coordinate_source %}
+        <p class="coordinate-note">{{ t('detail.coordinateSource') }} <a href="{{ place.coordinate_source }}" target="_blank" rel="noopener noreferrer">{{ t('detail.openStreetMap') }} ↗</a></p>
+        {% endif %}
+      </div>
+      {% if place.latitude is not none and place.longitude is not none %}
+      <div id="detail-map" class="detail-map" data-lat="{{ place.latitude }}" data-lng="{{ place.longitude }}" data-name="{{ place.name }}" aria-label="{{ t('map.aria') }}: {{ place.name }}"></div>
+      {% else %}
+      <div class="detail-map-unavailable">
+      <strong>{{ t('detail.noMapPoint') }}</strong>
+      <p>{{ t('detail.noMapPointCopy') }}</p>
+      </div>
+      {% endif %}
+    </section>
+
+    {% if place.sources %}
+    <section class="detail-sources">
+      <h2 class="detail-heading">{{ t('detail.sources') }}</h2>
+      <ul>{% for source in place.sources %}<li><a href="{{ source.url }}" target="_blank" rel="noopener noreferrer">{{ source.title }} ↗</a></li>{% endfor %}</ul>
+    </section>
+    {% endif %}
+
+    {% if nearby %}
+    <section class="nearby-section">
+      <span class="eyebrow"><span class="eyebrow-line"></span> {{ t('detail.nearbyEyebrow') }}</span>
+      <h2 class="section-title">{{ t('detail.nearbyTitle') }}</h2>
+      <div class="row g-4 mt-2">
+        {% for item in nearby %}
+        <div class="col-md-4">        <a class="nearby-link" href="{{ url_for('place_detail', slug=item.slug) }}"><img src="{{ item.image }}" alt="" loading="lazy"><span><small>{{ item.category }}{% if item.distance_km is defined %} · ≈ {{ "%.1f"|format(item.distance_km) }} km{% if item.distance_is_approximate %} {{ t('nearby.approximate') }}{% endif %}{% endif %}</small><strong>{{ item.name }}</strong></span><i aria-hidden="true">↗</i></a></div>
+        {% endfor %}
+      </div>
+    </section>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="{{ url_for('static', filename='js/map.js') }}"></script>
+<script src="{{ url_for('static', filename='js/audio-guide.js') }}"></script>
+{% endblock %}

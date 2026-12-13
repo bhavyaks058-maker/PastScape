@@ -1,0 +1,21 @@
+{% extends "admin/layout.html" %}
+{% block title %}Dashboard — PastScape Admin{% endblock %}
+{% block admin_title %}Overview{% endblock %}
+{% block admin_content %}
+<div class="admin-page-heading"><div><span class="admin-kicker">CONTROL ROOM</span><h1>Good day, administrator.</h1><p>Manage PastScape's destination and community content.</p></div><a class="admin-primary-link" href="{{ url_for('admin_destination_edit') }}">+ Add destination</a></div>
+<div class="admin-stat-grid">
+  <a class="admin-stat-card" href="{{ url_for('admin_destinations') }}"><span>Destinations</span><strong>{{ statistics.destinations }}</strong><small>Published records</small></a>
+  <a class="admin-stat-card" href="{{ url_for('admin_feedback') }}"><span>Feedback awaiting review</span><strong>{{ statistics.pending_feedback }}</strong><small>Visitor submissions</small></a>
+  <a class="admin-stat-card" href="{{ url_for('admin_archive') }}"><span>Archive awaiting review</span><strong>{{ statistics.pending_archive }}</strong><small>Community contributions</small></a>
+  <a class="admin-stat-card" href="{{ url_for('admin_gallery') }}"><span>Gallery images</span><strong>{{ statistics.gallery_images }}</strong><small>Curated uploads</small></a>
+  <a class="admin-stat-card" href="{{ url_for('admin_events') }}"><span>Festivals & events</span><strong>{{ statistics.events }}</strong><small>Published and draft</small></a>
+</div>
+<div class="admin-dashboard-grid">
+  <section class="admin-panel"><div class="admin-panel-heading"><div><span class="admin-kicker">COMMUNITY</span><h2>Latest feedback</h2></div><a href="{{ url_for('admin_feedback') }}">Review all →</a></div>
+    {% if recent_feedback %}<div class="admin-list">{% for entry in recent_feedback %}<article><span class="admin-list-icon">★</span><div><strong>{{ place_names.get(entry.destination_slug, 'General feedback') }}</strong><p>{{ entry.review or 'Suggestion submitted' }}</p><small>{{ entry.created_at }} · {{ entry.rating }}/5 · {{ entry.status }}</small></div></article>{% endfor %}</div>{% else %}<p class="admin-empty">No feedback submissions yet.</p>{% endif %}
+  </section>
+  <section class="admin-panel"><div class="admin-panel-heading"><div><span class="admin-kicker">PRESERVATION</span><h2>Heritage contributions</h2></div><a href="{{ url_for('admin_archive') }}">Review all →</a></div>
+    {% if recent_archive %}<div class="admin-list">{% for entry in recent_archive %}<article><span class="admin-list-icon">✦</span><div><strong>{{ entry.title }}</strong><p>{{ entry.contribution_type|replace('_', ' ')|title }}</p><small>{{ entry.created_at }} · {{ entry.status }}</small></div></article>{% endfor %}</div>{% else %}<p class="admin-empty">No archive submissions yet.</p>{% endif %}
+  </section>
+</div>
+{% endblock %}

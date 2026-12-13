@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="{{ language_code }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#183c32">
+  <meta name="description" content="{{ t('site.description') }}">
+  <title>{% block title %}{{ t('site.title') }}{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Sans+Kannada:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&family=Noto+Sans+Telugu:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <a class="skip-link" href="#main-content">{{ t('base.skip') }}</a>
+  <nav class="navbar navbar-expand-lg navbar-dark site-nav">
+    <div class="container">
+      <a class="navbar-brand brand-lockup" href="{{ url_for('home') }}" aria-label="{{ t('nav.brandHome') }}">
+        <span class="brand-mark" aria-hidden="true">P</span>
+        <span class="brand-name">past<span>scape</span><small>DISCOVER KOLAR</small></span>
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavigation" aria-controls="mainNavigation" aria-expanded="false" aria-label="{{ t('base.toggleNav') }}">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="mainNavigation">
+        <ul class="navbar-nav ms-auto align-items-lg-center">
+          <li class="nav-item"><a class="nav-link {% if request.endpoint == 'home' %}active{% endif %}" href="{{ url_for('home') }}">{{ t('nav.home') }}</a></li>
+          <li class="nav-item"><a class="nav-link {% if request.endpoint in ['places', 'place_detail'] %}active{% endif %}" href="{{ url_for('places') }}">{{ t('nav.explore') }}</a></li>
+          <li class="nav-item"><a class="nav-link {% if request.endpoint in ['map_view', 'explore_kolar'] %}active{% endif %}" href="{{ url_for('explore_kolar') }}">{{ t('nav.map') }}</a></li>
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle {% if request.endpoint in ['history', 'culture', 'festivals'] %}active{% endif %}" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">{{ t('nav.heritage') }}</a>
+            <ul class="dropdown-menu">
+              <li><a class="dropdown-item" href="{{ url_for('history') }}">{{ t('nav.history') }}</a></li>
+              <li><a class="dropdown-item" href="{{ url_for('culture') }}">{{ t('nav.culture') }}</a></li>
+              <li><a class="dropdown-item" href="{{ url_for('festivals') }}">{{ t('nav.festivals') }}</a></li>
+            </ul>
+          </li>
+          <li class="nav-item"><a class="nav-link {% if request.endpoint == 'gallery' %}active{% endif %}" href="{{ url_for('gallery') }}">{{ t('nav.gallery') }}</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('favorites') }}">{{ t('nav.favorites') }}</a></li>
+          <li class="nav-item"><a class="nav-link {% if request.endpoint in ['travel_guide', 'travel_planner'] %}active{% endif %}" href="{{ url_for('travel_planner') }}">{{ t('nav.planner') }}</a></li>
+          <li class="nav-item nav-contact"><a class="btn btn-outline-gold btn-sm" href="{{ url_for('contact') }}">{{ t('nav.contactCta') }} <span aria-hidden="true">↗</span></a></li>
+          <li class="nav-item nav-language">
+            <form class="language-selector" action="{{ url_for('set_language') }}" method="post">
+              <input type="hidden" name="next" value="{{ request.full_path }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <label class="visually-hidden" for="language-selector">{{ t('nav.language') }}</label>
+              <select id="language-selector" name="language" aria-label="{{ t('nav.language') }}">
+                {% for option in language_options %}
+                <option value="{{ option.code }}" {% if selected_language == option.code %}selected{% endif %}>{{ option.name }}</option>
+                {% endfor %}
+              </select>
+              <button type="submit" aria-label="{{ t('nav.applyLanguage') }}">↗</button>
+            </form>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="container flash-stack" aria-live="polite">
+        {% for category, message in messages %}
+          <div class="alert {{ 'alert-success' if category == 'success' else 'alert-warning' }} alert-dismissible fade show" role="status">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{{ t('flash.close') }}"></button>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <main id="main-content">{% block content %}{% endblock %}</main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-main row gy-4">
+        <div class="col-lg-5">
+          <a class="brand-lockup footer-brand" href="{{ url_for('home') }}">
+            <span class="brand-mark" aria-hidden="true">P</span>
+            <span class="brand-name">past<span>scape</span><small>DISCOVER KOLAR</small></span>
+          </a>
+          <p class="footer-tagline">{{ t('footer.tagline') }}</p>
+          <p class="footer-description">{{ t('footer.description') }}</p>
+        </div>
+        <div class="col-6 col-lg-2">
+          <h2 class="footer-heading">{{ t('footer.discover') }}</h2>
+          <a href="{{ url_for('places') }}">{{ t('footer.places') }}</a>
+          <a href="{{ url_for('explore_kolar') }}">{{ t('footer.map') }}</a>
+          <a href="{{ url_for('gallery') }}">{{ t('footer.gallery') }}</a>
+          <a href="{{ url_for('favorites') }}">{{ t('footer.favorites') }}</a>
+        </div>
+        <div class="col-6 col-lg-2">
+          <h2 class="footer-heading">{{ t('footer.learn') }}</h2>
+          <a href="{{ url_for('history') }}">{{ t('footer.heritage') }}</a>
+          <a href="{{ url_for('culture') }}">{{ t('footer.culture') }}</a>
+          <a href="{{ url_for('festivals') }}">{{ t('footer.festivals') }}</a>
+        </div>
+        <div class="col-lg-3">
+          <h2 class="footer-heading">{{ t('footer.connect') }}</h2>
+          <a href="{{ url_for('travel_guide') }}">{{ t('footer.travel') }}</a>
+          <a href="{{ url_for('travel_planner') }}">{{ t('footer.planner') }}</a>
+          <a href="{{ url_for('heritage_archive') }}">{{ t('footer.archive') }}</a>
+          <a href="{{ url_for('visitor_feedback') }}">{{ t('footer.feedback') }}</a>
+          <a href="{{ url_for('about') }}">{{ t('footer.about') }}</a>
+          <a href="{{ url_for('contact') }}">{{ t('footer.contact') }}</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© {{ current_year }} PastScape. {{ t('footer.copyright') }}</span>
+        <span>{{ t('footer.respect') }}</span>
+      </div>
+    </div>
+  </footer>
+  <div class="pastscape-assistant" id="pastscape-assistant" data-copy="{{ assistant_copy|tojson|forceescape }}" data-csrf-token="{{ csrf_token }}">
+    <button class="assistant-launcher" id="assistant-launcher" type="button" aria-controls="assistant-panel" aria-expanded="false" aria-label="{{ t('assistant.open') }}">
+      <span class="assistant-launcher-icon" aria-hidden="true">✦</span>
+      <span>{{ t('assistant.title') }}</span>
+    </button>
+    <section class="assistant-panel" id="assistant-panel" role="dialog" aria-modal="false" aria-label="{{ t('assistant.dialog') }}" hidden>
+      <header class="assistant-header">
+        <div><strong>{{ t('assistant.title') }}</strong><small id="assistant-mode">{{ t('assistant.modeDemo') if assistant_mode == 'demo' else t('assistant.modeLive') }}</small></div>
+        <button class="assistant-close" id="assistant-close" type="button" aria-label="{{ t('assistant.close') }}">×</button>
+      </header>
+      <div class="assistant-messages" id="assistant-messages" role="log" aria-live="polite" aria-relevant="additions">
+        <article class="assistant-message assistant-message-bot"><p>{{ t('assistant.welcome') }}</p></article>
+      </div>
+      <form class="assistant-form" id="assistant-form">
+        <label class="visually-hidden" for="assistant-input">{{ t('assistant.placeholder') }}</label>
+        <textarea id="assistant-input" name="message" rows="2" maxlength="1000" placeholder="{{ t('assistant.placeholder') }}" required></textarea>
+        <div class="assistant-form-bottom">
+          <small>{{ t('assistant.modeDemo') if assistant_mode == 'demo' else t('assistant.modeLive') }}</small>
+          <button class="btn btn-forest" type="submit">{{ t('assistant.send') }} <span aria-hidden="true">↗</span></button>
+        </div>
+      </form>
+    </section>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/assistant.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

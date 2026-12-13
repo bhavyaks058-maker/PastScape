@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}{{ t('planner.title') }} — PastScape{% endblock %}
+{% block content %}
+<section class="page-hero page-hero-compact">
+  <div class="container">
+    <span class="eyebrow eyebrow-light"><span class="eyebrow-line"></span> {{ t('planner.eyebrow') }}</span>
+    <h1>{{ t('planner.title') }}</h1>
+    <p>{{ t('planner.intro') }}</p>
+  </div>
+</section>
+<section class="section-pad planner-section">
+  <div class="container">
+    <form class="planner-form" action="{{ url_for('travel_planner') }}" method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <div class="planner-form-heading">
+        <div><h2>{{ t('planner.selectTitle') }}</h2><p>{{ t('planner.selectIntro') }}</p></div>
+        <label class="category-select planner-days">
+          <span>{{ t('planner.days') }}</span>
+          <select name="days" aria-label="{{ t('planner.days') }}">
+            <option value="1" {% if days|string == '1' %}selected{% endif %}>{{ t('planner.oneDay') }}</option>
+            <option value="2" {% if days|string == '2' %}selected{% endif %}>{{ t('planner.twoDays') }}</option>
+          </select>
+        </label>
+      </div>
+      {% if notice %}<p class="planner-notice" role="status">{{ notice }}</p>{% endif %}
+      <div class="row g-3 planner-place-grid">
+        {% for place in places %}
+        <div class="col-sm-6 col-lg-4">
+          <label class="planner-place">
+            <input type="checkbox" name="destinations" value="{{ place.slug }}" {% if place.slug in selected_slugs %}checked{% endif %}>
+            <img src="{{ place.image }}" alt="" loading="lazy">
+            <span><small>{{ place.category }} · {{ place.location }}</small><strong>{{ place.name }}</strong><i>{{ t('planner.add') }}</i></span>
+          </label>
+        </div>
+        {% endfor %}
+      </div>
+      <button class="btn btn-forest" type="submit">{{ t('planner.generate') }} <span aria-hidden="true">→</span></button>
+    </form>
+
+    {% if itinerary %}
+    <section class="planner-results" aria-live="polite">
+      <span class="eyebrow"><span class="eyebrow-line"></span> {{ t('planner.yourPlan') }}</span>
+      <h2 class="section-title">{{ t('planner.suggestedRoute') }}</h2>
+      <p class="planner-notice">{{ notice }}</p>
+      {% for day in itinerary %}
+      <article class="itinerary-day">
+        <header><h3>{{ t('planner.day').replace('{day}', day.day|string) }}</h3>
+          {% if day.directions_url %}<a href="{{ day.directions_url }}" target="_blank" rel="noopener noreferrer">{{ t('planner.openDirections') }} ↗</a>{% endif %}
+        </header>
+        <ol>
+          {% for place in day.places %}
+          <li>
+            <a href="{{ url_for('place_detail', slug=place.slug) }}"><img src="{{ place.image }}" alt="" loading="lazy"><span><small>{{ place.location }}{% if place.coordinate_precision == 'locality' %} · {{ t('nearby.approximate') }}{% endif %}</small><strong>{{ place.name }}</strong><span>{{ place.description }}</span></span></a>
+          </li>
+          {% endfor %}
+        </ol>
+      </article>
+      {% endfor %}
+    </section>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

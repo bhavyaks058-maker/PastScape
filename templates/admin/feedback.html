@@ -1,0 +1,10 @@
+{% extends "admin/layout.html" %}
+{% block title %}Visitor feedback — PastScape Admin{% endblock %}
+{% block admin_title %}Visitor feedback{% endblock %}
+{% block admin_content %}
+<div class="admin-page-heading"><div><span class="admin-kicker">COMMUNITY VOICE</span><h1>Visitor feedback</h1><p>Review and moderate ratings, visitor notes and suggestions. Only approved ratings appear in destination summaries.</p></div></div>
+<div class="admin-stack">{% for entry in entries %}<article class="admin-review-card"><div class="admin-review-heading"><div><strong>{{ place_names.get(entry.destination_slug, 'General feedback') }}</strong><span>{{ entry.created_at }} · {{ entry.rating }}/5 stars</span></div><span class="admin-badge status-{{ entry.status }}">{{ entry.status }}</span></div>
+  {% if entry.review %}<p>{{ entry.review }}</p>{% endif %}{% if entry.suggestion %}<p><b>Suggestion:</b> {{ entry.suggestion }}</p>{% endif %}
+  <div class="admin-review-actions"><form method="post" action="{{ url_for('admin_feedback_action', feedback_id=entry.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button name="action" value="approved">Approve rating</button><button name="action" value="pending">Keep pending</button><button name="action" value="rejected">Reject</button><button name="action" value="delete" class="danger">Delete</button></form></div>
+</article>{% else %}<p class="admin-empty">No visitor feedback has been submitted.</p>{% endfor %}</div>
+{% endblock %}

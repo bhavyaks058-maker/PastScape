@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}{{ t('places.pageTitle') }} — PastScape{% endblock %}
+{% block content %}
+<section class="page-hero page-hero-compact">
+  {% if hero_photo %}<div class="page-hero-visual"><img src="{{ hero_photo.url }}" alt="" fetchpriority="high"></div>{% endif %}
+  <div class="page-hero-shade"></div>
+  <div class="container">
+    <span class="eyebrow eyebrow-light"><span class="eyebrow-line"></span> {{ t('places.eyebrow') }}</span>
+    <h1>{{ t('places.title') }}</h1>
+    <p>{{ t('places.intro') }}</p>
+  </div>
+  {% if hero_photo and hero_photo.source %}<a class="page-hero-credit" href="{{ hero_photo.source }}" target="_blank" rel="noopener noreferrer">{{ hero_photo.credit }} · {{ hero_photo.license }} ↗</a>{% endif %}
+</section>
+<section class="listing-section section-pad">
+  <div class="container">
+    <form class="filter-bar" action="{{ url_for('places') }}" method="get" role="search">
+      <label class="search-field">
+        <span class="visually-hidden">{{ t('places.searchLabel') }}</span>
+        <span aria-hidden="true" class="search-icon">⌕</span>
+        <input type="search" name="q" value="{{ search }}" placeholder="{{ t('places.searchPlaceholder') }}" aria-label="{{ t('places.searchLabel') }}">
+      </label>
+      <label class="category-select">
+        <span class="visually-hidden">{{ t('places.categoryLabel') }}</span>
+        <select name="category" aria-label="{{ t('places.categoryLabel') }}">
+          <option value="">{{ t('places.allStories') }}</option>
+          {% for category in nav_categories %}
+          <option value="{{ category.value }}" {% if selected_category == category.value %}selected{% endif %}>{{ category.label }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <button class="btn btn-forest" type="submit">{{ t('places.submit') }} <span aria-hidden="true">→</span></button>
+    </form>
+    <div class="results-meta"><span>{{ t('places.resultCountOne') if result_count == 1 else t('places.resultCount').replace('{count}', result_count|string) }}</span>{% if search or selected_category %}<a href="{{ url_for('places') }}">{{ t('places.clear') }} <span aria-hidden="true">×</span></a>{% endif %}</div>
+    {% if places %}
+    <div class="row g-4 destination-grid">
+      {% for place in places %}
+      <div class="col-sm-6 col-lg-4">
+        <div class="destination-card">
+          <a class="destination-card-link" href="{{ url_for('place_detail', slug=place.slug) }}">
+          <div class="destination-image"><img src="{{ place.image }}" alt="{{ place.name }}" loading="lazy"><span class="destination-number">{{ "%02d"|format(loop.index) }}</span>{% if place.photos and place.photos[0].illustrative %}<span class="image-note">{{ t('gallery.illustrativeTag') }}</span>{% endif %}<span class="destination-arrow" aria-hidden="true">↗</span></div>
+          <div class="destination-info"><span class="card-eyebrow">{{ place.category }} <span>·</span> {{ place.location }}</span><h2>{{ place.name }}</h2><p>{{ place.description }}</p></div>
+          </a>
+          <button class="favorite-toggle" type="button" data-favorite-slug="{{ place.slug }}" data-favorite-add="{{ t('favorites.add') }}" data-favorite-remove="{{ t('favorites.remove') }}" aria-pressed="false">{{ t('favorites.add') }}</button>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state"><span class="empty-icon">⌕</span><h2>{{ t('places.emptyTitle') }}</h2><p>{{ t('places.emptyCopy') }}</p><a class="btn btn-forest" href="{{ url_for('places') }}">{{ t('places.seeEvery') }}</a></div>
+    {% endif %}
+    {% if content_results %}
+    <section class="search-content-results">
+      <span class="eyebrow"><span class="eyebrow-line"></span> {{ t('search.editorialEyebrow') }}</span>
+      <h2 class="section-title">{{ t('search.editorialTitle') }}</h2>
+      <div class="search-result-list">
+        {% for result in content_results %}
+        <a class="search-result-card" href="{{ result.url }}">
+          <small>{{ result.page_title }}</small>
+          <strong>{{ result.section_title }}</strong>
+          <span>{{ result.text }}</span>
+        </a>
+        {% endfor %}
+      </div>
+    </section>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

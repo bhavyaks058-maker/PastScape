@@ -1,0 +1,33 @@
+{% extends "admin/layout.html" %}
+{% block title %}{{ 'Add' if is_new else 'Edit' }} destination — PastScape Admin{% endblock %}
+{% block admin_title %}{{ 'Add destination' if is_new else 'Edit destination' }}{% endblock %}
+{% block admin_content %}
+<div class="admin-page-heading"><div><span class="admin-kicker">DESTINATION RECORD</span><h1>{{ 'Add a destination' if is_new else 'Edit ' ~ place.name }}</h1><p>Keep historical claims and map points traceable to reliable sources.</p></div><a class="admin-secondary-link" href="{{ url_for('admin_destinations') }}">← All destinations</a></div>
+<form class="admin-form admin-record-form" method="post" enctype="multipart/form-data">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <section class="admin-form-section"><h2>Visitor information</h2><p>English fields are the default record. Use the language sections below for translated copy.</p>
+    {% if is_new %}<label>URL slug<input name="slug" value="{{ place.slug }}" placeholder="example-place" maxlength="100" required><small>Lowercase letters, numbers and hyphens only.</small></label>{% else %}<label>URL slug<input value="{{ place.slug }}" readonly><small>Slugs are fixed after creation so existing links continue working.</small></label>{% endif %}
+    <div class="admin-form-grid"><label>Destination name<input name="name" value="{{ place.name }}" maxlength="150" required></label><label>Category<input name="category" value="{{ place.category }}" maxlength="100" required></label><label>Location<input name="location" value="{{ place.location }}" maxlength="150" required></label><label>Street / visitor address<input name="address" value="{{ place.address }}" maxlength="300" required></label></div>
+    <label>Introduction<textarea name="description" rows="3" maxlength="5000" required>{{ place.description }}</textarea></label>
+    <label>Historical background<textarea name="history" rows="5" maxlength="10000" required>{{ place.history }}</textarea></label>
+    <label>Cultural significance<textarea name="cultural_significance" rows="4" maxlength="5000" required>{{ place.cultural_significance }}</textarea></label>
+    <label>Architecture<textarea name="architecture" rows="4" maxlength="5000" required>{{ place.architecture }}</textarea></label>
+    <label>Interesting facts <small>One fact per line, up to 20.</small><textarea name="interesting_facts" rows="4">{% for fact in place.interesting_facts %}{{ fact }}{% if not loop.last %}{{ '\n' }}{% endif %}{% endfor %}</textarea></label>
+    <div class="admin-form-grid"><label>Best time to visit<input name="best_time" value="{{ place.best_time }}" maxlength="250" required></label><label>Visiting hours<input name="hours" value="{{ place.hours }}" maxlength="250" required></label><label>Entry information<input name="entry_fee" value="{{ place.entry_fee }}" maxlength="250"></label><label>Highlights<input name="highlights" value="{{ place.highlights }}" maxlength="2000" required></label></div>
+  </section>
+  <section class="admin-form-section"><h2>Photograph, coordinates & sources</h2>
+    <label>Current / external photograph URL<input type="url" name="image" value="{{ place.image }}" placeholder="https://…"><small>Use a trusted HTTPS source or upload a file below.</small></label>
+    <label>Upload destination photograph<input type="file" name="image_upload" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"><small>JPEG, PNG or WebP; maximum 8 MB. SVG and executable files are not accepted.</small></label>
+    <div class="admin-form-grid"><label>Latitude<input type="number" step="any" name="latitude" value="{{ place.latitude if place.latitude is not none else '' }}"></label><label>Longitude<input type="number" step="any" name="longitude" value="{{ place.longitude if place.longitude is not none else '' }}"></label></div>
+    <div class="admin-form-grid"><label>Coordinate precision<select name="coordinate_precision"><option value="none" {% if place.coordinate_precision == 'none' %}selected{% endif %}>No verified point</option><option value="site" {% if place.coordinate_precision == 'site' %}selected{% endif %}>Verified site</option><option value="locality" {% if place.coordinate_precision == 'locality' %}selected{% endif %}>Approximate locality</option></select></label><label>Coordinate source URL<input type="url" name="coordinate_source" value="{{ place.coordinate_source }}" placeholder="https://www.openstreetmap.org/…"></label></div>
+    <label>Sources <small>One citation per line: source title | https://source-url</small><textarea name="sources" rows="5">{{ source_text }}</textarea></label>
+  </section>
+  <section class="admin-form-section"><h2>Destination translations</h2><p>JSON fields support the native script. Leave absent fields empty to fall back to the English record. Each translation must be a JSON object.</p>
+    <details class="admin-translation"><summary>English (default record)</summary><p>English copy is managed in the visitor information section above.</p></details>
+    {% for language, label in [('kn', 'ಕನ್ನಡ · Kannada'), ('hi', 'हिन्दी · Hindi'), ('te', 'తెలుగు · Telugu'), ('ta', 'தமிழ் · Tamil')] %}
+    <details class="admin-translation"><summary>{{ label }}</summary><label>{{ label }} JSON<textarea class="admin-code" name="translation_{{ language }}" rows="14" spellcheck="false">{{ translations[language] }}</textarea></label></details>
+    {% endfor %}
+  </section>
+  <div class="admin-form-actions"><button class="btn btn-forest" type="submit">Save destination</button><a class="admin-secondary-link" href="{{ url_for('admin_destinations') }}">Cancel</a></div>
+</form>
+{% endblock %}

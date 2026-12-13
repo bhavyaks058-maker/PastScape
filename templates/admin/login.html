@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Administrator sign in — PastScape{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">{% endblock %}
+{% block content %}
+<section class="admin-login-wrap">
+  <div class="admin-login-card">
+    <span class="eyebrow"><span class="eyebrow-line"></span> PASTSCAPE · ADMINISTRATION</span>
+    <h1>Administrator sign in</h1>
+    <p>Access to destination records, visitor feedback, event listings and heritage submissions.</p>
+    {% if admin_count == 0 %}
+    <div class="admin-alert">No administrator is configured. Restart the app after setting <code>PASTSCAPE_ADMIN_USERNAME</code> and a strong <code>PASTSCAPE_ADMIN_PASSWORD</code> (12+ characters).</div>
+    {% endif %}
+    {% if login_error %}<p class="admin-alert" role="alert">{{ login_error }}</p>{% endif %}
+    <form method="post" class="admin-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <input type="hidden" name="next" value="{{ request.args.get('next', '') }}">
+      <label>Username<input name="username" autocomplete="username" maxlength="80" required></label>
+      <label>Password<input type="password" name="password" autocomplete="current-password" maxlength="1024" required></label>
+      <button class="btn btn-forest" type="submit" {% if admin_count == 0 %}disabled{% endif %}>Sign in <span aria-hidden="true">→</span></button>
+    </form>
+  </div>
+</section>
+{% endblock %}

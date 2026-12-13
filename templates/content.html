@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}{{ page.title }} — PastScape{% endblock %}
+{% block content %}
+<section class="content-hero">
+  {% if page.image %}<div class="page-hero-visual"><img src="{{ page.image }}" alt="" fetchpriority="high"></div>{% endif %}
+  <div class="page-hero-shade"></div>
+  <div class="container content-hero-inner">
+    <span class="eyebrow eyebrow-light"><span class="eyebrow-line"></span> {{ page.eyebrow }}</span>
+    <h1>{{ page.title }}</h1>
+    <p>{{ page.intro }}</p>
+  </div>
+  {% if page.image_source %}<a class="page-hero-credit" href="{{ page.image_source }}" target="_blank" rel="noopener noreferrer">{{ page.image_credit }} · {{ page.image_license }} ↗</a>{% endif %}
+</section>
+<section class="editorial-section section-pad">
+  <div class="container">
+    <div class="editorial-layout">
+      <aside class="editorial-aside">
+        <span class="eyebrow">{{ t('content.journal') }}</span>
+        <span class="editorial-mark">P.</span>
+        <p>{{ t('content.aside') }}</p>
+        <a class="link-arrow" href="{{ url_for('places') }}">{{ t('content.findPlace') }} <span aria-hidden="true">→</span></a>
+      </aside>
+      <div class="editorial-content">
+        {% for section in page.sections %}
+        <article class="editorial-block" id="section-{{ loop.index }}">
+          <span class="editorial-index">0{{ loop.index }}</span>
+          <div><h2>{{ section.title }}</h2><p>{{ section.text }}</p></div>
+        </article>
+        {% endfor %}
+        {% if page_key == 'festivals' and events %}
+        <section class="festival-events" aria-labelledby="festival-events-title">
+          <span class="eyebrow"><span class="eyebrow-line"></span> {{ t('festivals.eventsEyebrow') }}</span>
+          <h2 id="festival-events-title">{{ t('festivals.eventsTitle') }}</h2>
+          {% for event in events %}
+          <article class="festival-event-card">
+            <h3>{{ event.title }}</h3>
+            <p>{{ event.description }}</p>
+            {% if event.date_text or event.location %}<small>{% if event.date_text %}{{ event.date_text }}{% endif %}{% if event.date_text and event.location %} · {% endif %}{% if event.location %}{{ event.location }}{% endif %}</small>{% endif %}
+            {% if event.source_url %}<a href="{{ event.source_url }}" target="_blank" rel="noopener noreferrer">{{ t('festivals.source') }} ↗</a>{% endif %}
+          </article>
+          {% endfor %}
+        </section>
+        {% endif %}
+        {% if page_key == 'travel' %}
+        <div class="travel-callout"><span aria-hidden="true">✦</span><p>{{ t('content.travelNotice') }}</p></div>
+        {% elif page_key == 'festivals' %}
+        <div class="travel-callout"><span aria-hidden="true">✦</span><p>{{ t('content.festivalNotice') }}</p></div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+<section class="content-cta">
+  <div class="container content-cta-inner">
+    <div><span class="eyebrow eyebrow-light"><span class="eyebrow-line"></span> {{ t('content.ctaEyebrow') }}</span><h2>{{ t('content.ctaTitle1') }}<br><em>{{ t('content.ctaTitle2') }}</em></h2></div>
+    <a class="btn btn-gold" href="{{ url_for('places') }}">{{ t('content.ctaButton') }} <span aria-hidden="true">↗</span></a>
+  </div>
+</section>
+{% endblock %}

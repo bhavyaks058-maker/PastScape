@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}{{ t('favorites.title') }} — PastScape{% endblock %}
+{% block content %}
+<section class="page-hero page-hero-compact">
+  <div class="container">
+    <span class="eyebrow eyebrow-light"><span class="eyebrow-line"></span> {{ t('favorites.eyebrow') }}</span>
+    <h1>{{ t('favorites.title') }}</h1>
+    <p>{{ t('favorites.intro') }}</p>
+  </div>
+</section>
+<section class="listing-section section-pad">
+  <div class="container">
+    <p class="favorite-empty" data-favorites-empty hidden>{{ t('favorites.empty') }}</p>
+    <div class="row g-4 destination-grid">
+      {% for place in places %}
+      <div class="col-sm-6 col-lg-4 favorite-card" data-favorite-card="{{ place.slug }}" hidden>
+        <div class="destination-card">
+          <a class="destination-card-link" href="{{ url_for('place_detail', slug=place.slug) }}">
+            <div class="destination-image"><img src="{{ place.image }}" alt="{{ place.name }}" loading="lazy"><span class="destination-number">{{ "%02d"|format(loop.index) }}</span>{% if place.photos and place.photos[0].illustrative %}<span class="image-note">{{ t('gallery.illustrativeTag') }}</span>{% endif %}</div>
+            <div class="destination-info"><span class="card-eyebrow">{{ place.category }} · {{ place.location }}</span><h2>{{ place.name }}</h2><p>{{ place.description }}</p></div>
+          </a>
+          <button class="favorite-toggle" type="button" data-favorite-slug="{{ place.slug }}" data-favorite-add="{{ t('favorites.add') }}" data-favorite-remove="{{ t('favorites.remove') }}" aria-pressed="false">{{ t('favorites.remove') }}</button>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

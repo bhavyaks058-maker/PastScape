@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}{{ t('map.title') }} — PastScape{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+{% endblock %}
+{% block content %}
+<section class="map-page-heading">
+  <div class="container map-heading-inner">
+    <div>
+      <span class="eyebrow"><span class="eyebrow-line"></span> {{ t('map.eyebrow') }}</span>
+      <h1>{{ t('map.title') }}</h1>
+      <p>{{ t('map.intro') }}</p>
+    </div>
+    <a class="link-arrow" href="{{ url_for('places') }}">{{ t('map.browse') }} <span aria-hidden="true">→</span></a>
+  </div>
+</section>
+<section class="map-app-section" aria-label="Interactive destination map">
+  <div class="container-fluid map-toolbar">
+    <label class="map-search">
+      <span aria-hidden="true">⌕</span>
+      <input id="map-search" type="search" placeholder="{{ t('map.search') }}" aria-label="{{ t('map.search') }}">
+    </label>
+    <div class="map-filter-group" role="group" aria-label="Filter map by destination type">
+      <button type="button" class="map-filter is-active" data-map-filter="all" aria-pressed="true">{{ t('map.all') }}</button>
+      <button type="button" class="map-filter" data-map-filter="temple" aria-pressed="false">{{ t('map.temples') }}</button>
+      <button type="button" class="map-filter" data-map-filter="history" aria-pressed="false">{{ t('map.historyFilter') }}</button>
+      <button type="button" class="map-filter" data-map-filter="nature" aria-pressed="false">{{ t('map.nature') }}</button>
+    </div>
+    <div class="map-actions">
+      <button class="btn btn-outline-forest" id="locate-me" type="button">{{ t('map.useLocation') }}</button>
+      <button class="btn btn-forest" id="plan-route" type="button">{{ t('map.planRoute') }} <span id="route-selection-count">(0)</span></button>
+      <button class="btn btn-text" id="clear-route" type="button">{{ t('map.clear') }}</button>
+      <a class="btn btn-outline-forest" id="map-directions-link" href="#" target="_blank" rel="noopener noreferrer" hidden>{{ t('map.openDirections') }} <span aria-hidden="true">↗</span></a>
+    </div>
+  </div>
+  <p class="map-status container-fluid" id="map-status" role="status" aria-live="polite">
+    {{ t('map.selectPrompt') }}
+  </p>
+  <div class="container-fluid map-app-shell">
+    <aside class="map-sidebar" aria-label="Kolar destinations">
+      <div class="map-sidebar-top">
+        <div><span class="eyebrow">{{ t('map.discover') }}</span><h2>{{ t('map.choose') }}</h2></div>
+        <span class="map-count" id="map-count">{{ places|length }} {{ t('map.places') }}</span>
+      </div>
+      <p class="map-sidebar-intro">{{ t('map.sidebarIntro') }}</p>
+      <div class="map-place-list" id="map-place-list">
+        {% for place in places %}
+        <div class="map-place-row" data-place-id="{{ place.id }}" data-name="{{ place.name|e }}" data-category="{{ place.category|e }}">
+          <button class="map-place-item" type="button" data-place-id="{{ place.id }}" aria-label="{{ t('map.showPlace').replace('{name}', place.name) }}">
+            <span class="map-list-index">{{ "%02d"|format(loop.index) }}</span>
+            <span class="map-place-text">
+              <strong>{{ place.name }}</strong>
+              <small>{{ place.category }} · {{ place.location }}</small>
+              <span class="map-place-distance" data-distance-for="{{ place.id }}"></span>
+            </span>
+            <span class="map-list-arrow" aria-hidden="true">↗</span>
+          </button>
+          <label class="map-route-select">
+            <input type="checkbox" value="{{ place.id }}" data-route-id="{{ place.id }}" aria-label="{{ t('map.addToRoute').replace('{name}', place.name) }}">
+            <span aria-hidden="true">+</span>
+          </label>
+        </div>
+        {% endfor %}
+      </div>
+      <p class="map-sidebar-note">{{ t('map.osmCredit') }} © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a>. {{ t('map.verifyPins') }}</p>
+    </aside>
+    <div class="map-canvas-wrap">
+      <div id="heritage-map" class="heritage-map" role="application" aria-label="{{ t('map.title') }}" data-places="{{ places|tojson|forceescape }}" data-map-copy="{{ map_copy|tojson|forceescape }}"></div>
+      <div class="map-legend" aria-label="{{ t('map.legend') }}">
+        <span><i class="legend-marker temple" aria-hidden="true">T</i> {{ t('map.sacred') }}</span>
+        <span><i class="legend-marker history" aria-hidden="true">H</i> {{ t('map.heritage') }}</span>
+        <span><i class="legend-marker nature" aria-hidden="true">N</i> {{ t('map.nature') }}</span>
+        <span class="map-legend-note">{{ t('map.approximate') }}</span>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="{{ url_for('static', filename='js/map.js') }}"></script>
+{% endblock %}

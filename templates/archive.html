@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}{{ t('archive.title') }} — PastScape{% endblock %}
+{% block content %}
+<section class="page-hero page-hero-compact">
+  <div class="container">
+    <span class="eyebrow eyebrow-light"><span class="eyebrow-line"></span> {{ t('archive.eyebrow') }}</span>
+    <h1>{{ t('archive.title') }}</h1>
+    <p>{{ t('archive.intro') }}</p>
+  </div>
+</section>
+<section class="section-pad archive-section">
+  <div class="container">
+    {% if contribution_submitted %}<p class="archive-success" role="status">{{ t('archive.pendingNotice') }}</p>{% endif %}
+    <div class="archive-toolbar" role="group" aria-label="{{ t('archive.filterLabel') }}">
+      <button type="button" class="archive-filter is-active" data-archive-filter="all">{{ t('archive.all') }}</button>
+      <button type="button" class="archive-filter" data-archive-filter="historical_photo">{{ t('archive.photos') }}</button>
+      <button type="button" class="archive-filter" data-archive-filter="local_story">{{ t('archive.stories') }}</button>
+      <button type="button" class="archive-filter" data-archive-filter="cultural_practice">{{ t('archive.culture') }}</button>
+    </div>
+    <div class="row g-4 archive-grid">
+      {% for entry in entries %}
+      <article class="col-sm-6 col-lg-4 archive-entry" data-archive-kind="{{ entry.kind }}">
+        <div class="archive-card">
+          {% if entry.image_url %}
+          <button type="button" class="archive-image-button" data-lightbox-src="{{ entry.image_url }}" data-lightbox-alt="{{ entry.title }} — {{ entry.content }}" aria-label="{{ t('gallery.openImage') }}: {{ entry.title }}">
+            <img src="{{ entry.image_url }}" alt="{{ entry.title }}" loading="lazy">
+            <span aria-hidden="true">⤢</span>
+          </button>
+          {% endif %}
+          <div class="archive-card-copy">
+            <small>{{ t('archive.' ~ entry.kind) }} · {{ entry.category }}</small>
+            <h2>{{ entry.title }}</h2>
+            <p>{{ entry.content }}</p>
+            {% if entry.illustrative %}<strong class="archive-illustrative">{{ t('detail.illustrative') }}</strong>{% endif %}
+            {% if entry.image_credit %}<span class="archive-credit">{{ entry.image_credit }} · {{ entry.license }}</span>{% endif %}
+            {% if entry.source_url %}<a href="{{ entry.source_url }}" target="_blank" rel="noopener noreferrer">{{ t('detail.imageSource') }} ↗</a>{% endif %}
+            <a class="archive-place-link" href="{{ entry.url }}">{{ t('archive.visitPlace') }}: {{ entry.place_name }} →</a>
+          </div>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+
+    <section class="archive-contribute" id="contribute">
+      <div>
+        <span class="eyebrow"><span class="eyebrow-line"></span> {{ t('archive.contributeEyebrow') }}</span>
+        <h2>{{ t('archive.contributeTitle') }}</h2>
+        <p>{{ t('archive.contributeIntro') }}</p>
+        <p class="archive-review-note">{{ t('archive.reviewNote') }}</p>
+      </div>
+      <form action="{{ url_for('archive_contribute') }}" method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <label>{{ t('archive.type') }}
+          <select name="contribution_type" required>
+            <option value="local_story">{{ t('archive.local_story') }}</option>
+            <option value="cultural_practice">{{ t('archive.cultural_practice') }}</option>
+            <option value="historical_photo">{{ t('archive.historical_photo') }}</option>
+          </select>
+        </label>
+        <label>{{ t('archive.titleField') }}<input type="text" name="title" maxlength="150" required></label>
+        <label>{{ t('archive.destination') }}
+          <select name="destination_slug">
+            <option value="">{{ t('archive.chooseDestination') }}</option>
+            {% for place in places %}<option value="{{ place.slug }}">{{ place.name }}</option>{% endfor %}
+          </select>
+        </label>
+        <label>{{ t('archive.storyField') }}<textarea name="content" rows="4" maxlength="5000" required></textarea></label>
+        <label>{{ t('archive.imageUrl') }}<input type="url" name="image_url" placeholder="https://…"></label>
+        <label>{{ t('archive.sourceUrl') }}<input type="url" name="source_url" placeholder="https://…"></label>
+        <label>{{ t('archive.contributor') }}<input type="text" name="contributor_name" maxlength="100"></label>
+        <label class="archive-consent"><input type="checkbox" name="consent" value="yes" required> {{ t('archive.consent') }}</label>
+        <button class="btn btn-forest" type="submit">{{ t('archive.submit') }} <span aria-hidden="true">→</span></button>
+      </form>
+    </section>
+  </div>
+</section>
+<dialog class="gallery-lightbox" id="gallery-lightbox" aria-label="{{ t('gallery.lightbox') }}">
+  <button type="button" class="lightbox-close" data-lightbox-close aria-label="{{ t('gallery.closeImage') }}">×</button>
+  <img src="" alt="" data-lightbox-image>
+  <p data-lightbox-caption></p>
+</dialog>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/gallery.js') }}"></script>{% endblock %}

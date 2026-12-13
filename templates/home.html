@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}{{ t('site.title') }}{% endblock %}
+{% block content %}
+<section class="home-hero">
+  <div class="hero-image" role="img" aria-label="{{ hero_photo.alt if hero_photo else t('home.imageAlt') }}">
+    {% if hero_photo %}<img src="{{ hero_photo.url }}" alt="" fetchpriority="high">{% endif %}
+  </div>
+  <div class="hero-shade"></div>
+  <div class="container hero-content">
+    <span class="eyebrow eyebrow-light"><span class="eyebrow-line"></span> {{ t('home.eyebrow') }}</span>
+    <h1>{{ t('home.title1') }}<br><em>{{ t('home.title2') }}</em><br>{{ t('home.title3') }}</h1>
+    <p>{{ t('home.summary') }}</p>
+    <div class="hero-actions">
+      <a class="btn btn-gold" href="{{ url_for('places') }}">{{ t('common.exploreKolar') }} <span aria-hidden="true">↗</span></a>
+      <a class="hero-text-link" href="{{ url_for('history') }}">{{ t('home.historyLink') }} <span aria-hidden="true">→</span></a>
+    </div>
+  </div>
+  <div class="hero-note">
+    <span class="hero-note-rule"></span>
+    <span class="hero-note-copy">{{ t('home.heroNote') }}{% if hero_photo %}<small>{{ hero_photo.credit }} · {{ hero_photo.license }}</small>{% endif %}</span>
+    {% if hero_photo and hero_photo.source %}<a class="hero-photo-source" href="{{ hero_photo.source }}" target="_blank" rel="noopener noreferrer" aria-label="{{ t('detail.imageSource') }}">↗</a>{% endif %}
+  </div>
+  <div class="hero-scroll"><span>{{ t('home.scroll') }}</span><i></i></div>
+  <span class="hero-index" aria-hidden="true">01 / KO</span>
+</section>
+
+<section class="intro-section section-pad">
+  <div class="container">
+    <div class="row align-items-end gy-4">
+      <div class="col-lg-7">
+        <span class="eyebrow"><span class="eyebrow-line"></span> {{ t('home.introEyebrow') }}</span>
+        <h2 class="section-title">{{ t('home.introTitle1') }}<br><em>{{ t('home.introTitle2') }}</em></h2>
+      </div>
+      <div class="col-lg-4 offset-lg-1">
+        <p class="section-copy">{{ t('home.introCopy') }}</p>
+        <a class="link-arrow" href="{{ url_for('about') }}">{{ t('home.aboutLink') }} <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+    <div class="stat-row row g-0">
+      <div class="col-4 stat"><strong>1,000<span>+</span></strong><span>{{ t('home.years') }}</span></div>
+      <div class="col-4 stat"><strong>{{ total_place_count }}</strong><span>{{ t('home.stories') }}</span></div>
+      <div class="col-4 stat"><strong>∞</strong><span>{{ t('home.ways') }}</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="featured-section section-pad">
+  <div class="container">
+    <div class="section-heading-row">
+      <div>
+        <span class="eyebrow"><span class="eyebrow-line"></span> {{ t('home.featuredEyebrow') }}</span>
+        <h2 class="section-title">{{ t('home.featuredTitle') }}</h2>
+      </div>
+      <a class="link-arrow d-none d-md-inline-flex" href="{{ url_for('places') }}">{{ t('home.allPlaces') }} <span aria-hidden="true">→</span></a>
+    </div>
+    <div class="row g-4 destination-grid">
+      {% for place in places %}
+      <div class="col-sm-6 col-lg-4">
+        <div class="destination-card">
+          <a class="destination-card-link" href="{{ url_for('place_detail', slug=place.slug) }}">
+          <div class="destination-image">
+            <img src="{{ place.image }}" alt="{{ place.name }}" loading="lazy">
+            <span class="destination-number">{{ "%02d"|format(loop.index) }}</span>
+            {% if place.photos and place.photos[0].illustrative %}<span class="image-note">{{ t('gallery.illustrativeTag') }}</span>{% endif %}
+            <span class="destination-arrow" aria-hidden="true">↗</span>
+          </div>
+          <div class="destination-info">
+            <span class="card-eyebrow">{{ place.category }} <span>·</span> {{ place.location }}</span>
+            <h3>{{ place.name }}</h3>
+            <p>{{ place.description }}</p>
+          </div>
+          </a>
+          <button class="favorite-toggle" type="button" data-favorite-slug="{{ place.slug }}" data-favorite-add="{{ t('favorites.add') }}" data-favorite-remove="{{ t('favorites.remove') }}" aria-pressed="false">{{ t('favorites.add') }}</button>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    <a class="link-arrow d-md-none mt-4" href="{{ url_for('places') }}">{{ t('home.allPlaces') }} <span aria-hidden="true">→</span></a>
+  </div>
+</section>
+
+<section class="story-band">
+  <div class="story-band-image">{% if story_photo %}<img src="{{ story_photo.url }}" alt="" loading="lazy">{% endif %}</div>
+  <div class="container story-band-content">
+    <span class="eyebrow eyebrow-light"><span class="eyebrow-line"></span> {{ t('home.storyEyebrow') }}</span>
+    <h2>{{ t('home.storyTitle1') }}<br><em>{{ t('home.storyTitle2') }}</em></h2>
+    <a class="btn btn-gold" href="{{ url_for('history') }}">{{ t('home.storyButton') }} <span aria-hidden="true">↗</span></a>
+  </div>
+</section>
+
+<section class="map-teaser section-pad">
+  <div class="container">
+    <div class="map-teaser-card">
+      <div class="map-teaser-copy">
+        <span class="eyebrow"><span class="eyebrow-line"></span> {{ t('home.mapEyebrow') }}</span>
+        <h2 class="section-title">{{ t('home.mapTitle1') }}<br><em>{{ t('home.mapTitle2') }}</em></h2>
+        <p>{{ t('home.mapCopy') }}</p>
+        <a class="btn btn-forest" href="{{ url_for('explore_kolar') }}">{{ t('home.mapButton') }} <span aria-hidden="true">↗</span></a>
+      </div>
+      <a class="map-teaser-art" href="{{ url_for('explore_kolar') }}" aria-label="{{ t('home.mapAria') }}">
+        <span class="map-pin pin-one">✦</span><span class="map-pin pin-two">✦</span><span class="map-pin pin-three">✦</span>
+        <span class="map-path"></span>
+        <span class="map-label label-one">KOLAR</span><span class="map-label label-two">AVANI</span><span class="map-label label-three">KGF</span>
+        <span class="map-compass">N<br>↑</span>
+      </a>
+    </div>
+  </div>
+</section>
+{% endblock %}
